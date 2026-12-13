@@ -1,11 +1,7 @@
 import { createServer } from 'node:http';
 import { modules } from '../lib/modules.mjs';
-export const menu = [
-  {id:'coffee',name:'House coffee',price:450,icon:'coffee'},
-  {id:'sandwich',name:'Club sandwich',price:950,icon:'food'},
-  {id:'juice',name:'Fresh juice',price:400,icon:'coffee'},
-  {id:'salad',name:'Garden salad',price:750,icon:'food'},
-];
+import { menu, calculatePreview } from '../lib/pos-data.mjs';
+export { menu };
 export function createApi({allowedOrigins = [], production = false} = {}) {
   return createServer(async (request, response) => {
     const origin = request.headers.origin;
@@ -32,14 +28,7 @@ export function createApi({allowedOrigins = [], production = false} = {}) {
         let body = '';let bytes=0;
         for await (const chunk of request) {bytes+=chunk.length;if(bytes>16384)return send(413,{error:'Request too large'});body+=chunk.toString();}
         const order=JSON.parse(body);
-        if (!Array.isArray(order.items) || order.items.length<1 || order.items.length>100 || typeof order.table!=='string' || !/^\d{1,3}$/.test(order.table)) return send(400,{error:'Provide a table and 1–100 items'});
-        const lines=[];
-        for (const line of order.items) {
-          const item=menu.find(item=>item.id===line?.id);
-          if (!item || !Number.isInteger(line.quantity) || line.quantity<1 || line.quantity>99) return send(400,{error:'Invalid item or quantity'});
-          lines.push({id:item.id,name:item.name,quantity:line.quantity,unitPrice:item.price,total:item.price*line.quantity});
-        }
-        return send(200,{preview:true,table:order.table,currency:'KES',items:lines,total:lines.reduce((sum,line)=>sum+line.total,0)});
+        return send(200,calculatePreview(order));
       } catch {return send(400,{error:'Invalid JSON request'});}
     }
     return send(404,{error:'Not found'});

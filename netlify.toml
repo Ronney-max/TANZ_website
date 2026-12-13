@@ -20,6 +20,6 @@
 
 [dev]
   command = "npm run dev"
-  targetPort = 5173
+  targetPort = 5184
   framework = "#custom"
   autoLaunch = true

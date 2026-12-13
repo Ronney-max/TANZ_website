@@ -8,21 +8,23 @@ Use Node 22.19+.
 
 ```sh
 npm ci
-npm run dev:api
-```
-
-In another terminal:
-
-```sh
 npm run dev -- --open
 ```
 
-Vite forwards `/api` requests to the local backend on port 3001. If that port is already occupied, start the API with `PORT=3101 npm start` and the frontend with `API_PROXY_TARGET=http://127.0.0.1:3101 npm run dev -- --open`. Do not copy the example production URLs into your local environment. The browser opens automatically with `--open`.
+One command starts Vite and the Node API together. The API gets an available local port automatically; Vite forwards `/api` to it. The frontend prefers port 5184 and prints its actual URL. Stop both with Ctrl+C. `TANZ_DEV_PORT` selects another frontend port.
 
 ```sh
 npm test
 npm run build
 ```
+
+`npm start` still runs the standalone API for Render. `npm run dev:frontend` is available when you deliberately manage the backend separately.
+
+## Reliable catalogue and Kenyan POS preview
+
+The eight solution descriptions and six-item sample café menu are shared source data, included in the frontend so a disconnected API cannot replace them with an error/retry button. The backend uses the same data and pricing rules. Sample prices are in KSh; the café includes Kenyan coffee, passion fruit juice, masala chips, chai ya tangawizi and mandazi.
+
+The sample bill uses the Render API when reachable. If that request fails or times out, it calculates on the device and explicitly labels the result as a local sample. No kitchen order, payment or persisted transaction is submitted in either mode. Real operational actions must not use this sample fallback.
 
 ## Create the GitHub repository
 

@@ -16,7 +16,7 @@ test('catalogue, CORS and server-priced POS previews',async t=>{
  result=await post([{id:'coffee',quantity:-1}]);assert.equal(result.status,400);
  result=await post([{id:'unknown',quantity:1}]);assert.equal(result.status,400);
  result=await post([]);assert.equal(result.status,400);
- result=await fetch(base+'/api/pos/menu');assert.equal((await result.json()).items.length,4);
+ result=await fetch(base+'/api/pos/menu');assert.equal((await result.json()).items.length,6);
  result=await fetch(base+'/api/health');assert.equal(result.status,200);
  result=await fetch(base+'/api/missing');assert.equal(result.status,404);
 });
@@ -26,3 +26,6 @@ test('local frontend can use an alternate development port',async t=>{
  const base=`http://127.0.0.1:${server.address().port}`;
  const result=await fetch(base+'/api/modules',{headers:{Origin:'http://127.0.0.1:5184'}});assert.equal(result.status,200);assert.equal(result.headers.get('access-control-allow-origin'),'http://127.0.0.1:5184');
 });
+
+import { calculatePreview } from '../lib/pos-data.mjs';
+test('Kenyan café sample bill works without a network connection',()=>{const preview=calculatePreview({table:'08',items:[{id:'chai',quantity:2},{id:'mandazi',quantity:1}]});assert.equal(preview.currency,'KES');assert.equal(preview.total,500);assert.throws(()=>calculatePreview({table:'08',items:[{id:'chips',quantity:-1}]}));});

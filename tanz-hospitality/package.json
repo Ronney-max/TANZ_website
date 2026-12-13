@@ -7,12 +7,13 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "start": "node server/index.mjs",
     "dev:api": "node server/index.mjs",
-    "test": "node --test server/api.test.mjs"
+    "test": "node --test server/api.test.mjs",
+    "dev:frontend": "vite"
   },
   "dependencies": {
     "lucide-react": "^1.31.0",
